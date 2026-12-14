@@ -65,6 +65,42 @@ npx seafile-cli@latest --help
 
 仓库包含 npm 包装包（`package.json` / `bin/`），随 release 发布后可用。包装包会下载与当前平台匹配的 release 二进制并转发参数，不需要本地安装 Go。
 
+### 代理（Behind a proxy）
+
+npm 包装包下载 release 资产时读取标准代理环境变量（node 的 `https` 模块本身不读这些变量，包装包自己实现）：
+
+- `HTTPS_PROXY` / `https_proxy`：https 下载使用，通过 HTTP `CONNECT` 隧道；
+- `HTTP_PROXY` / `http_proxy`：http 下载使用；
+- `ALL_PROXY` / `all_proxy`：上面两项都未设置时的回退；
+- `NO_PROXY` / `no_proxy`：逗号分隔的直连列表，支持 `*`、域名后缀（`example.com`、`.example.com`、`*.example.com`）和 `host:port` 精确匹配。
+
+代理 URL 可以带凭据，包装包会转成 `Proxy-Authorization: Basic`；重定向后的 URL 也会重新走同一套代理与 `NO_PROXY` 判断。只支持 `http://` 的代理端点（不支持 socks）。
+
+Windows PowerShell：
+
+```powershell
+$env:HTTPS_PROXY = "http://user:pass@proxy.example.com:8080"
+$env:NO_PROXY = "localhost,127.0.0.1,.internal.example.com,git.example.com:8443"
+npx seafile-cli@latest --version
+```
+
+bash / zsh：
+
+```bash
+export HTTPS_PROXY="http://user:pass@proxy.example.com:8080"
+export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
+npx seafile-cli@latest --version
+```
+
+如果代理也到不了 GitHub，可以把资产放到自建镜像，再让包装包从镜像下载（目录下需要有本平台的压缩包和 `checksums.txt`）：
+
+```powershell
+$env:SEAFILE_CLI_DOWNLOAD_BASE = "https://mirror.example.com/seafile-cli/v0.1.0/"
+npx seafile-cli@latest --version
+```
+
+下载超时是 300 秒；失败信息会提示检查 `HTTPS_PROXY` 或改用 `SEAFILE_CLI_DOWNLOAD_BASE`。
+
 ## 快速开始
 
 Seafile 服务器地址通过 `--server` 或环境变量 `SEAFILE_SERVER` 提供，下文以 `https://seafile.example.com` 为例。
