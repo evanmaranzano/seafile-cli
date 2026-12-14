@@ -13,6 +13,8 @@ A JSON-first command-line client for self-hosted Seafile, built for agents and s
 - **版本与回收站**：`history list`、`trash list / restore / clean`
 - **收藏与账户**：`star add / rm / list`、`account info / quota`
 - **认证**：`auth login / whoami / logout`，令牌可来自 flag、环境变量或配置文件
+- **版本**：`--version` 与 `version` 输出构建版本和 commit
+- **agent skill**：`skill install` 把内置的 `SKILL.md` 安装到 agent 技能目录，一条命令接入
 - **机器可读**：`--json` 输出单个 JSON 值；`--jq` 直接执行 gojq 表达式
 - **安全默认值**：命令自带风险分级，删除类操作不加 `--yes` 不会发请求；`--dry-run` 只打印请求
 - **agent 可发现**：`schema` 输出完整的命令注册表，包含 flags 和风险等级
@@ -66,13 +68,23 @@ npx github:evanmaranzano/seafile-cli --help
 npx github:evanmaranzano/seafile-cli skill install
 ```
 
-npm registry 上架后也可以用短名字：
+npm registry 上架后可以换成短名字（当前尚未发布）：
 
 ```bash
 npx seafile-cli@latest --help
 ```
 
 包装包会下载与当前平台匹配的 release 二进制、校验 SHA256 并缓存，不需要本地安装 Go。
+
+### 4. Agent skill（一行）
+
+```bash
+seafile-cli skill install
+# 或未安装 CLI 时
+npx github:evanmaranzano/seafile-cli skill install
+```
+
+默认写入 `~/.claude/skills/seafile-cli/SKILL.md`（`~/.claude` 不存在时退到 `~/.config/seafile-cli/skills`）。`--dir PATH` 指定其他技能根目录，`--force` 覆盖已有文件，`--print` 只输出内容不落盘。Claude Code、Codex、Orca 等读取技能目录的 agent 都能直接用。
 
 ### 代理（Behind a proxy）
 
@@ -90,7 +102,7 @@ Windows PowerShell：
 ```powershell
 $env:HTTPS_PROXY = "http://user:pass@proxy.example.com:8080"
 $env:NO_PROXY = "localhost,127.0.0.1,.internal.example.com,git.example.com:8443"
-npx seafile-cli@latest --version
+npx github:evanmaranzano/seafile-cli --version
 ```
 
 bash / zsh：
@@ -98,14 +110,14 @@ bash / zsh：
 ```bash
 export HTTPS_PROXY="http://user:pass@proxy.example.com:8080"
 export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
-npx seafile-cli@latest --version
+npx github:evanmaranzano/seafile-cli --version
 ```
 
 如果代理也到不了 GitHub，可以把资产放到自建镜像，再让包装包从镜像下载（目录下需要有本平台的压缩包和 `checksums.txt`）：
 
 ```powershell
 $env:SEAFILE_CLI_DOWNLOAD_BASE = "https://mirror.example.com/seafile-cli/v0.1.0/"
-npx seafile-cli@latest --version
+npx github:evanmaranzano/seafile-cli --version
 ```
 
 下载超时是 300 秒；失败信息会提示检查 `HTTPS_PROXY` 或改用 `SEAFILE_CLI_DOWNLOAD_BASE`。
@@ -148,6 +160,7 @@ seafile-cli share create "My Library" /docs/example.pdf --expire-days 7
 | `--dry-run` | 把每个 HTTP 请求以 `[dry-run] METHOD URL` 打到 stderr，不真正发送 |
 | `--yes` | 高风险写操作（删除类）的确认门禁 |
 | `--verbose` | 把请求日志打到 stderr |
+| `--version` | 输出 `seafile-cli <version> (<commit>)` 后退出 |
 
 退出码：`0` 成功；`1` 运行错误；`2` 用法错误，或高风险命令缺少 `--yes`。
 
@@ -179,7 +192,7 @@ seafile-cli repo remove "My Library" --yes       # 真正删除
 
 ## 兼容性
 
-- 目标兼容 Seafile 6.x – 13.x 的 Web API v2.1（按接口版本实现，未逐个小版本实测）。
+- 目标兼容 Seafile 6.x – 13.x 的 Web API v2.1；真机验证在 Seafile 13.x 社区版完成，其他小版本按同一套接口实现，未逐版本实测。
 - 社区版（CE）可能拒绝跨库搜索接口（返回 403），此时 `search` 自动回退为逐库搜索并合并结果；回退有上限（最多 200 个资料库、500 条结果），避免一次搜索变成无界扇出。
 - 不同 Seafile 版本的返回字段可能略有差异，CLI 对缺失字段按零值处理；以当前服务器实际返回为准。
 
@@ -187,7 +200,9 @@ seafile-cli repo remove "My Library" --yes       # 真正删除
 
 ```bash
 go test ./... -count=1
+npm test                       # npm 启动器的平台/下载/校验/代理测试
 python -m py_compile tests/live_smoke.py
+pwsh -NoProfile -File scripts/release.ps1 -Version 0.1.0   # 6 平台产物 + checksums
 ```
 
 `tests/live_smoke.py` 是可选的真机冒烟测试，必须显式提供 `--server` 或 `SEAFILE_SERVER`，以及 `--repo`；写操作只发生在 `/_seafile-cli-selftest_<unix_ts>/` 目录内。只读用例假设存在名为 `LibraryA` 的资料库（`/docs/example.pdf` 可列出）、至少 3 个资料库，且 `search seafile` 有命中；换环境时请调整脚本中的示例夹具。
