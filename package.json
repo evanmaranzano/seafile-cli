@@ -1,6 +1,6 @@
 {
   "name": "seafile-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command-line client for self-hosted Seafile servers: repositories, files, sharing, trash and search, with --json and --jq output for scripts and agents.",
   "license": "MIT",
   "repository": {

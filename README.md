@@ -56,7 +56,7 @@ go build -trimpath -ldflags "-s -w -X main.version=$(git describe --tags --alway
 Windows 下可用仓库自带的脚本：
 
 ```pwsh
-pwsh -NoProfile -File scripts/build.ps1 -Version 0.1.0
+pwsh -NoProfile -File scripts/build.ps1 -Version 0.1.1
 ```
 
 ### 3. npm / npx（一行）
@@ -116,7 +116,7 @@ npx seafile-cli@latest --version
 如果代理也到不了 GitHub，可以把资产放到自建镜像，再让包装包从镜像下载（目录下需要有本平台的压缩包和 `checksums.txt`）：
 
 ```powershell
-$env:SEAFILE_CLI_DOWNLOAD_BASE = "https://mirror.example.com/seafile-cli/v0.1.0/"
+$env:SEAFILE_CLI_DOWNLOAD_BASE = "https://mirror.example.com/seafile-cli/v0.1.1/"
 npx seafile-cli@latest --version
 ```
 
@@ -202,7 +202,7 @@ seafile-cli repo remove "My Library" --yes       # 真正删除
 go test ./... -count=1
 npm test                       # npm 启动器的平台/下载/校验/代理测试
 python -m py_compile tests/live_smoke.py
-pwsh -NoProfile -File scripts/release.ps1 -Version 0.1.0   # 6 平台产物 + checksums
+pwsh -NoProfile -File scripts/release.ps1 -Version 0.1.1   # 6 平台产物 + checksums
 ```
 
 `tests/live_smoke.py` 是可选的真机冒烟测试，必须显式提供 `--server` 或 `SEAFILE_SERVER`，以及 `--repo`；写操作只发生在 `/_seafile-cli-selftest_<unix_ts>/` 目录内。只读用例假设存在名为 `LibraryA` 的资料库（`/docs/example.pdf` 可列出）、至少 3 个资料库，且 `search seafile` 有命中；换环境时请调整脚本中的示例夹具。
