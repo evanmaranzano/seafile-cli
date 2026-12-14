@@ -61,17 +61,17 @@ pwsh -NoProfile -File scripts/build.ps1 -Version 0.1.0
 
 ### 3. npm / npx（一行）
 
-直接从 GitHub 运行，无需先发布到 npm：
-
-```bash
-npx github:evanmaranzano/seafile-cli --help
-npx github:evanmaranzano/seafile-cli skill install
-```
-
-npm registry 上架后可以换成短名字（当前尚未发布）：
+已发布到 npm，不需要先安装：
 
 ```bash
 npx seafile-cli@latest --help
+npx seafile-cli@latest skill install
+```
+
+也可以绕过 npm registry，直接从 GitHub 运行：
+
+```bash
+npx github:evanmaranzano/seafile-cli --help
 ```
 
 包装包会下载与当前平台匹配的 release 二进制、校验 SHA256 并缓存，不需要本地安装 Go。
@@ -81,7 +81,7 @@ npx seafile-cli@latest --help
 ```bash
 seafile-cli skill install
 # 或未安装 CLI 时
-npx github:evanmaranzano/seafile-cli skill install
+npx seafile-cli@latest skill install
 ```
 
 默认写入 `~/.claude/skills/seafile-cli/SKILL.md`（`~/.claude` 不存在时退到 `~/.config/seafile-cli/skills`）。`--dir PATH` 指定其他技能根目录，`--force` 覆盖已有文件，`--print` 只输出内容不落盘。Claude Code、Codex、Orca 等读取技能目录的 agent 都能直接用。
@@ -102,7 +102,7 @@ Windows PowerShell：
 ```powershell
 $env:HTTPS_PROXY = "http://user:pass@proxy.example.com:8080"
 $env:NO_PROXY = "localhost,127.0.0.1,.internal.example.com,git.example.com:8443"
-npx github:evanmaranzano/seafile-cli --version
+npx seafile-cli@latest --version
 ```
 
 bash / zsh：
@@ -110,14 +110,14 @@ bash / zsh：
 ```bash
 export HTTPS_PROXY="http://user:pass@proxy.example.com:8080"
 export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
-npx github:evanmaranzano/seafile-cli --version
+npx seafile-cli@latest --version
 ```
 
 如果代理也到不了 GitHub，可以把资产放到自建镜像，再让包装包从镜像下载（目录下需要有本平台的压缩包和 `checksums.txt`）：
 
 ```powershell
 $env:SEAFILE_CLI_DOWNLOAD_BASE = "https://mirror.example.com/seafile-cli/v0.1.0/"
-npx github:evanmaranzano/seafile-cli --version
+npx seafile-cli@latest --version
 ```
 
 下载超时是 300 秒；失败信息会提示检查 `HTTPS_PROXY` 或改用 `SEAFILE_CLI_DOWNLOAD_BASE`。
