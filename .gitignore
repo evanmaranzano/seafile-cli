@@ -1,0 +1,5 @@
+/dist/
+dist/release/
+node_modules/
+__pycache__/
+*.pyc
