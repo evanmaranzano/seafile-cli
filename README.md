@@ -59,11 +59,20 @@ pwsh -NoProfile -File scripts/build.ps1 -Version 0.1.0
 
 ### 3. npm / npx（一行）
 
+直接从 GitHub 运行，无需先发布到 npm：
+
+```bash
+npx github:evanmaranzano/seafile-cli --help
+npx github:evanmaranzano/seafile-cli skill install
+```
+
+npm registry 上架后也可以用短名字：
+
 ```bash
 npx seafile-cli@latest --help
 ```
 
-仓库包含 npm 包装包（`package.json` / `bin/`），随 release 发布后可用。包装包会下载与当前平台匹配的 release 二进制并转发参数，不需要本地安装 Go。
+包装包会下载与当前平台匹配的 release 二进制、校验 SHA256 并缓存，不需要本地安装 Go。
 
 ### 代理（Behind a proxy）
 
